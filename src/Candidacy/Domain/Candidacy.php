@@ -1,0 +1,119 @@
+<?php
+
+namespace Candidacy\Domain;
+
+use Candidacy\Domain\Enums\CandidacyErrorMessageEnum;
+use Candidacy\Domain\Enums\CandidacyStatusEnum;
+use Candidacy\Domain\Exceptions\InvalidCandidacyException;
+use Candidacy\Domain\Snapshots\CandidacySnapshot;
+use Candidacy\Domain\States\CandidacyState;
+use Candidacy\Domain\States\DraftCandidacyState;
+use Candidacy\Domain\Validator\CandidacyValidationHandler;
+use Candidacy\Domain\Validator\CandidacyValidator;
+use Candidacy\Domain\Vo\Email;
+use Candidacy\Domain\Vo\File;
+use User\Domain\User;
+
+class Candidacy
+{
+    private CandidacyState  $currentState;
+
+    private function __construct(
+        private readonly string $id,
+        private string          $fullName,
+        private Email           $email,
+        private string          $dateOfBirth,
+        private ?File           $cvFileName,
+    )
+    {
+    }
+
+    /**
+     * @throws InvalidCandidacyException
+     */
+    public static function create(
+        string $fullName,
+        Email  $email,
+        string $dateOfBirth,
+        ?File  $cvFileName = null
+    ): self
+    {
+        $self = new self(
+            id: uniqid(),
+            fullName: $fullName,
+            email: $email,
+            dateOfBirth: $dateOfBirth,
+            cvFileName: $cvFileName,
+        );
+        $draftState = DraftCandidacyState::create($self);
+        $self->currentState = $draftState;
+
+        $self->transitionTo($draftState);
+
+        (new CandidacyValidator($self, new CandidacyValidationHandler()))->validate();
+
+        return $self;
+    }
+
+    /**
+     * @throws InvalidCandidacyException
+     */
+    public function update(
+        ?string $fullName,
+        ?Email  $email,
+        ?string $dateOfBirth,
+        ?File   $cvFileName
+    ): void
+    {
+        if ($this->currentState->state() !== CandidacyStatusEnum::DRAFT->value) {
+            throw new InvalidCandidacyException(
+                CandidacyErrorMessageEnum::CANDIDACY_NOT_UPDATED
+            );
+        }
+
+        $this->fullName = $fullName ?? $this->fullName;
+        $this->email = $email ?? $this->email;
+        $this->dateOfBirth = $dateOfBirth ?? $this->dateOfBirth;
+        $this->cvFileName = $cvFileName ?? $this->cvFileName;
+
+        (new CandidacyValidator($this, new CandidacyValidationHandler()))->validate();
+    }
+
+    public function transitionTo(CandidacyState $state): void
+    {
+        $this->currentState = $state;
+    }
+
+    public function complete(): void
+    {
+        $this->currentState->complete();
+    }
+
+    public function submitted(): void
+    {
+        $this->currentState->submitted();
+    }
+
+    public function validate(): void
+    {
+        $this->currentState->validate();
+    }
+
+    public function reject(): void
+    {
+        $this->currentState->reject();
+    }
+
+    public function snapshot(): CandidacySnapshot
+    {
+        return new CandidacySnapshot(
+            id: $this->id,
+            fullName: $this->fullName,
+            email: $this->email->value,
+            dateOfBirth: $this->dateOfBirth,
+            cvFileName: $this->cvFileName?->fileName,
+            currentState: $this->currentState->state()
+        );
+    }
+
+}

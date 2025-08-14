@@ -1,0 +1,5 @@
+echo "vendor/" >> .gitignore
+echo ".env" >> .gitignore
+echo "/storage/*.key" >> .gitignore
+echo ".idea/" >> .gitignore
+echo "node_modules/" >> .gitignore
