@@ -2,7 +2,9 @@
 
 namespace Candidacy\Domain\Events;
 
-class ReceiptCreated implements DomainEvent
+use DateTimeImmutable;
+
+class CandidacySubmitted implements DomainEvent
 {
     private \DateTimeImmutable $occurredOn;
 
@@ -15,10 +17,10 @@ class ReceiptCreated implements DomainEvent
         public string $receiptNumber,
     )
     {
-        $this->occurredOn = new \DateTimeImmutable();
+        $this->occurredOn = new DateTimeImmutable();
     }
 
-    #[\Override] public function occurredOn(): \DateTimeImmutable
+    #[\Override] public function occurredOn(): DateTimeImmutable
     {
         return $this->occurredOn;
     }

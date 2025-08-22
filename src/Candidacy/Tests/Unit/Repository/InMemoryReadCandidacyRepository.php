@@ -18,10 +18,10 @@ class InMemoryReadCandidacyRepository implements ReadCandidacyRepository
         return $this->candidacies[$candidacyId];
     }
 
-    #[\Override] public function update(CandidacySnapshot $candidacySnapshot): void
+    #[\Override] public function update(Candidacy $candidacySnapshot): void
     {
-        if (isset($this->candidacies[$candidacySnapshot->id])) {
-            $this->candidacies[$candidacySnapshot->id] = $candidacySnapshot;
+        if (isset($this->candidacies[$candidacySnapshot->snapshot()->id])) {
+            $this->candidacies[$candidacySnapshot->snapshot()->id] = $candidacySnapshot;
         }
     }
 }

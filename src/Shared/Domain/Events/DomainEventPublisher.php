@@ -1,6 +1,8 @@
 <?php
 
-namespace Candidacy\Domain\Events;
+namespace Shared\Domain\Events;
+
+use Candidacy\Domain\Events\DomainEvent;
 
 class DomainEventPublisher
 {
@@ -11,11 +13,20 @@ class DomainEventPublisher
      */
     private array $subscribers = [];
 
-    public function subscribe(DomainEventSubscriber $subscriber): void {
+    public static function instance(): DomainEventPublisher {
+        if (!static::$instance) {
+            static::$instance = new static();
+        }
+        return static::$instance;
+    }
+
+    public function subscribe(DomainEventSubscriber $subscriber): void
+    {
         $this->subscribers[] = $subscriber;
     }
 
-    public function publish(DomainEvent $domainEvent): void {
+    public function publish(DomainEvent $domainEvent): void
+    {
         foreach ($this->subscribers as $subscriber) {
             if ($subscriber->isSubscribedTo($domainEvent)) {
                 $subscriber->handle($domainEvent);

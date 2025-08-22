@@ -1,6 +1,9 @@
 <?php
 
-namespace Candidacy\Domain;
+namespace Shared\Domain;
+
+
+use Shared\Domain\Events\DomainEventPublisher;
 
 abstract class AggregateRoot
 {
@@ -9,8 +12,8 @@ abstract class AggregateRoot
      */
     protected DomainEventPublisher $domainEventPublisher;
 
-    public function __construct(
-    ) {
-        $this->domainEventPublisher = app(DomainEventPublisher::class);
+    public function __construct(DomainEventPublisher $publisher = null)
+    {
+        $this->domainEventPublisher = $publisher ?? DomainEventPublisher::instance();
     }
 }

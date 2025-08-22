@@ -24,7 +24,8 @@
         "psr-4": {
             "Candidacy\\": "src/Candidacy/",
             "User\\": "src/User/",
-            "Shared\\": "src/Shared/"
+            "Shared\\": "src/Shared/",
+            "Receipt\\": "src/Receipt/"
         }
     },
     "autoload-dev": {

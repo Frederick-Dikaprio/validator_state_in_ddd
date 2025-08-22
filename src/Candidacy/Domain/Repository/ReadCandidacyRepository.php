@@ -9,5 +9,5 @@ interface ReadCandidacyRepository
 {
     public function ofId(string $candidacyId): ?Candidacy;
 
-    public function update(CandidacySnapshot $candidacySnapshot): void;
+    public function update(Candidacy $candidacySnapshot): void;
 }

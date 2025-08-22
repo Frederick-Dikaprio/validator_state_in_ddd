@@ -31,3 +31,19 @@ Workflow de candidature dans une application RH.
 - `email`
 - `fullName`
 - `?cvFileName`
+
+## Règles métiers du Domaine Event
+
+- Quand une candidature est submit, un événement `CandidacySubmitted` est émis. un reçu est crée avec les propriétés
+  suivantes :
+    - `candidacyId`
+    - `date`
+    - `receipNber`
+    - `receiptId`
+- Quand une candidature est validée, un événement `CandidacyValidated` est émis une fiche de post est crée avec les
+  propriétés suivantes :
+    - `candidacyId`
+    - `date`
+    - `id`
+    - `matricule`
+- `Reçu et Fiche de Post` sont des entités

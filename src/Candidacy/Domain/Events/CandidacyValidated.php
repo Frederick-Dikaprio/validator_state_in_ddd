@@ -2,14 +2,26 @@
 
 namespace Candidacy\Domain\Events;
 
-class CandidacyValidated
+use DateTimeImmutable;
+
+class CandidacyValidated implements DomainEvent
 {
+    private \DateTimeImmutable $occurredOn;
 
     /**
-     * @param string $id
-     * @param string $generateReceiptNumber
+     * @param string $candidacyId
+     * @param string $serialNumber
      */
-    public function __construct(string $id, $param, $param1, string $generateReceiptNumber)
+    public function __construct(
+        public string $candidacyId,
+        public string $serialNumber,
+    )
     {
+        $this->occurredOn = new DateTimeImmutable();
+    }
+
+    #[\Override] public function occurredOn(): DateTimeImmutable
+    {
+        return $this->occurredOn;
     }
 }

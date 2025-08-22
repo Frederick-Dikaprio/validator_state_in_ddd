@@ -2,7 +2,7 @@
 
 namespace Receipt\Application\Command\Create;
 
-class CreateReceiptHandler
+class CreateReceiptCommand
 {
     public function __construct(
         public string $candidacyId,

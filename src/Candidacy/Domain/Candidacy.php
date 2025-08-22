@@ -4,6 +4,8 @@ namespace Candidacy\Domain;
 
 use Candidacy\Domain\Enums\CandidacyErrorMessageEnum;
 use Candidacy\Domain\Enums\CandidacyStatusEnum;
+use Candidacy\Domain\Events\CandidacySubmitted;
+use Candidacy\Domain\Events\CandidacyValidated;
 use Candidacy\Domain\Exceptions\InvalidCandidacyException;
 use Candidacy\Domain\Snapshots\CandidacySnapshot;
 use Candidacy\Domain\States\CandidacyState;
@@ -12,11 +14,12 @@ use Candidacy\Domain\Validator\CandidacyValidationHandler;
 use Candidacy\Domain\Validator\CandidacyValidator;
 use Candidacy\Domain\Vo\Email;
 use Candidacy\Domain\Vo\File;
+use Shared\Domain\AggregateRoot;
 use User\Domain\User;
 
-class Candidacy
+class Candidacy extends AggregateRoot
 {
-    private CandidacyState  $currentState;
+    private CandidacyState $currentState;
 
     private function __construct(
         private readonly string $id,
@@ -26,6 +29,7 @@ class Candidacy
         private ?File           $cvFileName,
     )
     {
+        parent::__construct();
     }
 
     /**
@@ -104,6 +108,36 @@ class Candidacy
         $this->currentState->reject();
     }
 
+    public function publishCandidacyHasBeenSubmittedEvent(): void
+    {
+        $this->domainEventPublisher->publish(
+            new CandidacySubmitted(
+                candidacyId: $this->id,
+                receiptNumber: $this->generateReceiptNumber(),
+            )
+        );
+    }
+
+    public function publishCandidacyHasBeenValidatedEvent(): void
+    {
+        $this->domainEventPublisher->publish(
+            new CandidacyValidated(
+                candidacyId: $this->id,
+                serialNumber: $this->generateSerialNumber(),
+            )
+        );
+    }
+
+    public function generateSerialNumber(): string
+    {
+        return 'M-' . date('Y') . '-' . str_pad($this->id, 5, '0', STR_PAD_LEFT);
+    }
+
+    public function generateReceiptNumber(): string
+    {
+        return 'R-' . date('Y') . '-' . str_pad($this->id, 5, '0', STR_PAD_LEFT);
+    }
+
     public function snapshot(): CandidacySnapshot
     {
         return new CandidacySnapshot(
@@ -115,5 +149,4 @@ class Candidacy
             currentState: $this->currentState->state()
         );
     }
-
 }

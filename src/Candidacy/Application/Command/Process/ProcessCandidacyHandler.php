@@ -11,9 +11,7 @@ use Candidacy\Domain\Exceptions\CustomInvalidArgumentException;
 use Candidacy\Domain\Exceptions\InvalidCandidacyTransitionException;
 use Candidacy\Domain\Exceptions\NotFoundCandidacyException;
 use Candidacy\Domain\Repository\ReadCandidacyRepository;
-use User\Domain\Enums\UserMessageEnum;
 use User\Domain\Enums\UserRoleEnum;
-use User\Domain\Exceptions\NotFountUserException;
 use User\Domain\Repository\ReadUserRepository;
 use User\Domain\User;
 
@@ -40,8 +38,14 @@ final readonly class ProcessCandidacyHandler
 
             match ($status) {
                 CandidacyStatusEnum::COMPLETE => $candidacy->complete(),
-                CandidacyStatusEnum::SUBMITTED => $candidacy->submitted(),
-                CandidacyStatusEnum::VALIDATED => $this->handleValidatedTransition($candidacy, $user),
+                CandidacyStatusEnum::SUBMITTED => (function () use ($candidacy) {
+                    $candidacy->submitted();
+                    $candidacy->publishCandidacyHasBeenSubmittedEvent();
+                })(),
+                CandidacyStatusEnum::VALIDATED => (function () use ($candidacy, $user) {
+                    $this->handleValidatedTransition($candidacy, $user);
+                    $candidacy->publishCandidacyHasBeenValidatedEvent();
+                })(),
                 CandidacyStatusEnum::REJECTED => $this->handleRejectTransition($candidacy, $user),
                 default => new InvalidCandidacyTransitionException(
                     CandidacyErrorMessageEnum::CANDIDACY_STATUS_NOT_MATCH
@@ -52,7 +56,7 @@ final readonly class ProcessCandidacyHandler
             return $response;
         }
 
-        $this->readCandidacyRepository->update($candidacy->snapshot());
+        $this->readCandidacyRepository->update($candidacy);
 
         $response->isUpdated = true;
         $response->message = CandidacyMessageEnum::CANDIDACY_UPDATED;

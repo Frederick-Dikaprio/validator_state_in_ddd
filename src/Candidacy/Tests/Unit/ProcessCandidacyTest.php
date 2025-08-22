@@ -9,12 +9,10 @@ use Candidacy\Domain\Enums\CandidacyMessageEnum;
 use Candidacy\Domain\Enums\CandidacyStateErrorMessageEnum;
 use Candidacy\Domain\Enums\CandidacyStatusEnum;
 use Candidacy\Domain\Exceptions\InvalidCandidacyException;
-use Candidacy\Domain\Exceptions\InvalidCandidacyTransitionException;
 use Candidacy\Domain\Exceptions\InvalidEmailException;
 use Candidacy\Domain\Exceptions\InvalidFileException;
 use Candidacy\Domain\Exceptions\NotFoundCandidacyException;
 use Candidacy\Domain\States\CompleteCandidacyState;
-use Candidacy\Domain\States\DraftCandidacyState;
 use Candidacy\Domain\States\RejectedCandidacyState;
 use Candidacy\Domain\States\SubmittedCandidacyState;
 use Candidacy\Domain\Vo\Email;
@@ -22,8 +20,10 @@ use Candidacy\Domain\Vo\File;
 use Candidacy\Tests\Unit\Builder\CandidacySUT;
 use Candidacy\Tests\Unit\Repository\InMemoryReadCandidacyRepository;
 use PHPUnit\Framework\TestCase;
+use ServiceContainer;
 use User\Domain\Enums\UserRoleEnum;
 use User\Tests\Unit\Repository\InMemoryReadUserRepository;
+require_once __DIR__ . '/../../../../bootstrap.php';
 
 class ProcessCandidacyTest extends TestCase
 {
@@ -32,6 +32,7 @@ class ProcessCandidacyTest extends TestCase
         parent::setUp();
         $this->readCandidacyRepository = new InMemoryReadCandidacyRepository();
         $this->readUserRepository = new InMemoryReadUserRepository();
+        $this->receipRepository = ServiceContainer::getReceiptRepository();
     }
 
     /**
@@ -85,12 +86,12 @@ class ProcessCandidacyTest extends TestCase
         $submittedState = SubmittedCandidacyState::create($candidacy);
 
         $initData = CandidacySUT::initialize()
-            ->withCandidacy($submittedState,$this->readCandidacyRepository)
+            ->withCandidacy($submittedState, $this->readCandidacyRepository)
             ->withUser(UserRoleEnum::RECRUITER, $this->readUserRepository)->build();
 
         $command = new ProcessCandidacyCommand(
             candidacyId: $initData->candidacy->snapshot()->id,
-            status: CandidacyStatusEnum::VALIDATED->value,
+            status: CandidacyStatusEnum::SUBMITTED->value,
             userId: $initData->user->snapshot()->id
         );
 
@@ -99,6 +100,14 @@ class ProcessCandidacyTest extends TestCase
 
         $this->assertTrue($response->isUpdated);
         $this->assertEquals(CandidacyMessageEnum::CANDIDACY_UPDATED, $response->message);
+
+        $receipt = $this->receipRepository->receipts[$initData->candidacy->snapshot()->id];
+
+        if ($receipt !== null) {
+            var_dump($receipt->receiptNumber);
+        } else {
+            var_dump("Receipt non créé.");
+        }
     }
 
     /**
@@ -118,7 +127,7 @@ class ProcessCandidacyTest extends TestCase
         $submittedState = SubmittedCandidacyState::create($candidacy);
 
         $initData = CandidacySUT::initialize()
-            ->withCandidacy($submittedState,$this->readCandidacyRepository)
+            ->withCandidacy($submittedState, $this->readCandidacyRepository)
             ->withUser(UserRoleEnum::RH, $this->readUserRepository)->build();
 
         $command = new ProcessCandidacyCommand(
@@ -152,7 +161,7 @@ class ProcessCandidacyTest extends TestCase
         $submittedState = SubmittedCandidacyState::create($candidacy);
 
         $initData = CandidacySUT::initialize()
-            ->withCandidacy($submittedState,$this->readCandidacyRepository)
+            ->withCandidacy($submittedState, $this->readCandidacyRepository)
             ->withUser(UserRoleEnum::RECRUITER, $this->readUserRepository)->build();
 
         $command = new ProcessCandidacyCommand(
@@ -186,7 +195,7 @@ class ProcessCandidacyTest extends TestCase
         $submittedState = RejectedCandidacyState::create($candidacy);
 
         $initData = CandidacySUT::initialize()
-            ->withCandidacy($submittedState,$this->readCandidacyRepository)
+            ->withCandidacy($submittedState, $this->readCandidacyRepository)
             ->withUser(UserRoleEnum::RECRUITER, $this->readUserRepository)->build();
 
         $command = new ProcessCandidacyCommand(

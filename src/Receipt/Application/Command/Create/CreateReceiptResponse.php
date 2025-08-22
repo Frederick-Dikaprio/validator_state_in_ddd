@@ -4,8 +4,6 @@ namespace Receipt\Application\Command\Create;
 
 class CreateReceiptResponse
 {
-
-    public function __construct()
-    {
-    }
+    public bool $isCreated;
+    public string $message;
 }

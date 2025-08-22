@@ -2,7 +2,11 @@
 
 namespace Shared\Domain\Events;
 
-class DomainEventSubscriber
-{
+use Candidacy\Domain\Events\DomainEvent;
 
+interface DomainEventSubscriber
+{
+    public function handle(DomainEvent $event): void;
+
+    public function isSubscribedTo(DomainEvent $event): bool;
 }

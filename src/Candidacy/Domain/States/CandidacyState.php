@@ -11,7 +11,7 @@ abstract class CandidacyState
         protected readonly Candidacy $context
     ){}
 
-    abstract public static function create(Candidacy $context): static;
+    abstract public static function create(Candidacy $context): self;
 
     abstract public function complete(): void;
 
