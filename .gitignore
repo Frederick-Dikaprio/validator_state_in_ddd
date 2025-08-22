@@ -3,3 +3,5 @@ echo ".env" >> .gitignore
 echo "/storage/*.key" >> .gitignore
 echo ".idea/" >> .gitignore
 echo "node_modules/" >> .gitignore
+echo ".phpunit.result.cache/" >> .gitignore
+
