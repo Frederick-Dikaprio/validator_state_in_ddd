@@ -18,7 +18,6 @@ class ValidatedCandidacyState extends CandidacyState
 
     #[\Override] public function complete(): void
     {
-
     }
 
     #[\Override] public function submitted(): void

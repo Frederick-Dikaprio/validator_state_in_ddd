@@ -2,7 +2,7 @@
 
 namespace Candidacy\Domain\Enums;
 
-enum CandidacyAgeRequiredEnum
+enum CandidacyMinimumAgeRequiredEnum
 {
     const int AGE_REQUIRED = 18;
 }

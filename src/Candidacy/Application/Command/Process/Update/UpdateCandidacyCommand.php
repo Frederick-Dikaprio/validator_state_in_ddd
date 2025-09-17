@@ -1,6 +1,6 @@
 <?php
 
-namespace Candidacy\Application\Command\Update;
+namespace Candidacy\Application\Command\Process\Update;
 
 class UpdateCandidacyCommand
 {

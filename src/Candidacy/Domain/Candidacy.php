@@ -15,7 +15,6 @@ use Candidacy\Domain\Validator\CandidacyValidator;
 use Candidacy\Domain\Vo\Email;
 use Candidacy\Domain\Vo\File;
 use Shared\Domain\AggregateRoot;
-use User\Domain\User;
 
 class Candidacy extends AggregateRoot
 {
@@ -55,6 +54,27 @@ class Candidacy extends AggregateRoot
         $self->transitionTo($draftState);
 
         (new CandidacyValidator($self, new CandidacyValidationHandler()))->validate();
+
+        return $self;
+    }
+
+    public static function createFromDataBase(
+        string  $id,
+        string  $fullName,
+        string  $email,
+        string  $dateOfBirth,
+        ?string $cvFileName,
+        string  $state
+    ): self
+    {
+        $self = new self(
+            id: $id,
+            fullName: $fullName,
+            email: Email::create($email),
+            dateOfBirth: $dateOfBirth,
+            cvFileName: File::create($cvFileName),
+        );
+        $self->currentState = CandidacyState::createFromDataBase($state, $self);
 
         return $self;
     }
@@ -113,7 +133,6 @@ class Candidacy extends AggregateRoot
         $this->domainEventPublisher->publish(
             new CandidacySubmitted(
                 candidacyId: $this->id,
-                receiptNumber: $this->generateReceiptNumber(),
             )
         );
     }
@@ -123,19 +142,8 @@ class Candidacy extends AggregateRoot
         $this->domainEventPublisher->publish(
             new CandidacyValidated(
                 candidacyId: $this->id,
-                serialNumber: $this->generateSerialNumber(),
             )
         );
-    }
-
-    public function generateSerialNumber(): string
-    {
-        return 'M-' . date('Y') . '-' . str_pad($this->id, 5, '0', STR_PAD_LEFT);
-    }
-
-    public function generateReceiptNumber(): string
-    {
-        return 'R-' . date('Y') . '-' . str_pad($this->id, 5, '0', STR_PAD_LEFT);
     }
 
     public function snapshot(): CandidacySnapshot

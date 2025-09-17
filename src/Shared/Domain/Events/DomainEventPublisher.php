@@ -13,7 +13,7 @@ class DomainEventPublisher
      */
     private array $subscribers = [];
 
-    public static function instance(): DomainEventPublisher {
+    public static function instance(): static {
         if (!static::$instance) {
             static::$instance = new static();
         }
@@ -33,10 +33,4 @@ class DomainEventPublisher
             }
         }
     }
-
-    public function subscribers(): array
-    {
-        return $this->subscribers;
-    }
-
 }

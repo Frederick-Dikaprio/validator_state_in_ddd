@@ -1,0 +1,26 @@
+Complete Candidacy (Candidacy\Tests\Unit\CompleteCandidacy)
+ [x] Can complete candidacy from draft
+ [x] Can not complete candidacy from draft whit another state
+
+Initialize Candidacy (Candidacy\Tests\Unit\InitializeCandidacy)
+ [x] Can initialize candidacy
+ [x] Cannot initialize candidacy with invalid email
+ [x] Cannot initialize candidacy with temporary email
+ [x] Cannot initialize candidacy with invalid file
+ [x] Cannot initialize candidacy with not required age
+
+Reject Candidacy (Candidacy\Tests\Unit\RejectCandidacy)
+ [x] Only recruiter can rejected from submitted
+
+Submit Candidacy (Candidacy\Tests\Unit\SubmitCandidacy)
+ [x] Can submitted candidacy from complete
+ [x] Can not submitted candidacy from complete when is draft
+ [x] Candidacy complete to submitted triggers event
+
+Update Candidacy (Candidacy\Tests\Unit\UpdateCandidacy)
+ [x] Can update candidacy when is draft state
+ [x] Cannot update candidacy when is not draft state
+
+Validate Candidacy (Candidacy\Tests\Unit\ValidateCandidacy)
+ [x] Only recruiter can validate from submitted
+

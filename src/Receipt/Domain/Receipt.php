@@ -6,25 +6,33 @@ use Receipt\Domain\Snapshots\ReceiptSnapshot;
 
 readonly  class Receipt
 {
+    private string $receiptNumber;
+
     private function __construct(
-        private string             $id,
-        private string             $candidacyId,
-        private string             $receiptNumber,
-        private \DateTimeImmutable $date
-    ){}
+        private readonly string $id,
+        private string          $candidacyId,
+        private string          $date
+    )
+    {
+    }
 
     public static function create(
-        string             $candidacyId,
-        string             $receiptNumber,
-        \DateTimeImmutable $date
+        string $candidacyId,
+        string $date
     ): self
     {
-        return new self(
+        $self = new self(
             id: uniqid(),
             candidacyId: $candidacyId,
-            receiptNumber: $receiptNumber,
             date: $date
         );
+        $self->receiptNumber = $self->generateReceiptNumber();
+        return $self;
+    }
+
+    public function generateReceiptNumber(): string
+    {
+        return 'R-' . str_pad($this->id, 5, '0', STR_PAD_LEFT) . '-' . date('Y');
     }
 
     public function snapshot(): ReceiptSnapshot

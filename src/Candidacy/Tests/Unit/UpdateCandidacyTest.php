@@ -2,20 +2,18 @@
 
 namespace Candidacy\Tests\Unit;
 
-use Candidacy\Application\Command\Update\UpdateCandidacyCommand;
-use Candidacy\Application\Command\Update\UpdateCandidacyHandler;
-use Candidacy\Domain\Candidacy;
+use Candidacy\Application\Command\Process\Update\UpdateCandidacyCommand;
+use Candidacy\Application\Command\Process\Update\UpdateCandidacyHandler;
 use Candidacy\Domain\Enums\CandidacyErrorMessageEnum;
 use Candidacy\Domain\Enums\CandidacyMessageEnum;
-use Candidacy\Domain\States\CompleteCandidacyState;
-use Candidacy\Domain\States\DraftCandidacyState;
-use Candidacy\Domain\Vo\Email;
-use Candidacy\Domain\Vo\File;
+use Candidacy\Domain\Enums\CandidacyStatusEnum;
+use Candidacy\Domain\Exceptions\NotFoundCandidacyException;
 use Candidacy\Tests\Unit\Builder\CandidacySUT;
 use Candidacy\Tests\Unit\Repository\InMemoryReadCandidacyRepository;
 use Candidacy\Tests\Unit\Repository\InMemoryWriteCandidacyRepository;
 use DateTime;
 use PHPUnit\Framework\TestCase;
+use User\Tests\Unit\Repository\InMemoryReadUserRepository;
 
 class UpdateCandidacyTest extends TestCase
 {
@@ -24,36 +22,23 @@ class UpdateCandidacyTest extends TestCase
         parent::setUp();
         $this->writeCandidacyRepository = new InMemoryWriteCandidacyRepository();
         $this->readCandidacyRepository = new InMemoryReadCandidacyRepository();
-
+        $this->readUserRepository = new InMemoryReadUserRepository();
     }
 
     /**
-     * @throws \Candidacy\Domain\Exceptions\InvalidFileException
-     * @throws \Candidacy\Domain\Exceptions\InvalidEmailException
-     * @throws \Candidacy\Domain\Exceptions\InvalidCandidacyException
-     * @throws \Candidacy\Domain\Exceptions\NotFoundCandidacyException
+     * @throws NotFoundCandidacyException
      */
     public function test_can_update_candidacy_when_is_draft_state()
     {
-        $candidacy = Candidacy::create(
-            fullName: "Fred",
-            email: Email::create("fred@gmail.com"),
-            dateOfBirth: "1990-01-01",
-            cvFileName: File::create("cv.pdf"),
-        );
-
-        $draftState = DraftCandidacyState::create($candidacy);
-
-        $minimumBirthDate = (new DateTime('today'))->modify('-18 years');
-        $initData = CandidacySUT::initialize()
-            ->withCandidacy($draftState, $this->readCandidacyRepository)
+        $initDatas = CandidacySUT::initialize()
+            ->withDefinedState(CandidacyStatusEnum::DRAFT, $this->readCandidacyRepository)
             ->build();
 
         $command = new UpdateCandidacyCommand(
-            candidacyId: $initData->candidacy->snapshot()->id,
+            candidacyId: $initDatas->candidacy->snapshot()->id,
             fullName: 'John Doe',
             email: 'malock@gmail.com',
-            dateOfBirth: $minimumBirthDate->format('Y-m-d'),
+            dateOfBirth: (new DateTime('today'))->modify('-19 years')->format('Y-m-d'),
             cvFileName: null
         );
 
@@ -65,32 +50,19 @@ class UpdateCandidacyTest extends TestCase
     }
 
     /**
-     * @throws \Candidacy\Domain\Exceptions\InvalidFileException
-     * @throws \Candidacy\Domain\Exceptions\InvalidEmailException
-     * @throws \Candidacy\Domain\Exceptions\InvalidCandidacyException
-     * @throws \Candidacy\Domain\Exceptions\NotFoundCandidacyException
+     * @throws NotFoundCandidacyException
      */
     public function test_cannot_update_candidacy_when_is_not_draft_state()
     {
-        $candidacy = Candidacy::create(
-            fullName: "Fred",
-            email: Email::create("fred@gmail.com"),
-            dateOfBirth: "1990-01-01",
-            cvFileName: File::create("cv.pdf"),
-        );
-
-        $completeState = CompleteCandidacyState::create($candidacy);
-
-        $minimumBirthDate = (new DateTime('today'))->modify('-18 years');
         $initData = CandidacySUT::initialize()
-            ->withCandidacy($completeState, $this->readCandidacyRepository)
+            ->withDefinedState(CandidacyStatusEnum::COMPLETE, $this->readCandidacyRepository)
             ->build();
 
         $command = new UpdateCandidacyCommand(
             candidacyId: $initData->candidacy->snapshot()->id,
             fullName: 'John Doe',
             email: 'malock@gmail.com',
-            dateOfBirth: $minimumBirthDate->format('Y-m-d'),
+            dateOfBirth: (new DateTime('today'))->modify('-18 years')->format('Y-m-d'),
             cvFileName: null
         );
 

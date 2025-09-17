@@ -3,24 +3,24 @@
 namespace Candidacy\Domain\Events;
 
 use DateTimeImmutable;
+use Override;
 
 class CandidacySubmitted implements DomainEvent
 {
-    private \DateTimeImmutable $occurredOn;
+    private DateTimeImmutable $occurredOn;
 
     /**
      * @param string $candidacyId
-     * @param string $receiptNumber
      */
     public function __construct(
         public string $candidacyId,
-        public string $receiptNumber,
     )
     {
         $this->occurredOn = new DateTimeImmutable();
     }
 
-    #[\Override] public function occurredOn(): DateTimeImmutable
+    #[Override]
+    public function occurredOn(): DateTimeImmutable
     {
         return $this->occurredOn;
     }

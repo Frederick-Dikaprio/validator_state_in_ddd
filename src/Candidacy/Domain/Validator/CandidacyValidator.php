@@ -3,7 +3,7 @@
 namespace Candidacy\Domain\Validator;
 
 use Candidacy\Domain\Candidacy;
-use Candidacy\Domain\Enums\CandidacyAgeRequiredEnum;
+use Candidacy\Domain\Enums\CandidacyMinimumAgeRequiredEnum;
 use Candidacy\Domain\Enums\CandidacyErrorMessageEnum;
 use Candidacy\Domain\Exceptions\InvalidCandidacyException;
 
@@ -40,7 +40,7 @@ class CandidacyValidator
     {
         $dateOfBirth = $this->candidacy->snapshot()->dateOfBirth;
         $age = date_diff(date_create($dateOfBirth), date_create('today'))->y;
-        return $age < CandidacyAgeRequiredEnum::AGE_REQUIRED;
+        return $age < CandidacyMinimumAgeRequiredEnum::AGE_REQUIRED;
     }
 
     /**

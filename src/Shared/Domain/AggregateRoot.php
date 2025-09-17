@@ -7,13 +7,10 @@ use Shared\Domain\Events\DomainEventPublisher;
 
 abstract class AggregateRoot
 {
-    /**
-     * @var DomainEventPublisher|mixed
-     */
     protected DomainEventPublisher $domainEventPublisher;
 
-    public function __construct(DomainEventPublisher $publisher = null)
+    public function __construct()
     {
-        $this->domainEventPublisher = $publisher ?? DomainEventPublisher::instance();
+        $this->domainEventPublisher = DomainEventPublisher::instance();
     }
 }

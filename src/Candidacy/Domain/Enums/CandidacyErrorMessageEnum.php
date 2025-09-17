@@ -12,5 +12,10 @@ enum CandidacyErrorMessageEnum: string
     const string INVALID_AGE = 'L\'âge doit être supérieur ou égal à 18 ans.';
     const string CANDIDACY_NOT_UPDATED = 'La candidature ne peut être modifiée que lorsqu’elle est en brouillon.';
     const string CANDIDACY_STATUS_NOT_MATCH = 'La candidature ne peut pas être traité car son état ne correspond pas à l’état attendu.';
-
+    const string INVALIDE_CANDIDACY_STATE = 'État de candidature invalide.';
+    const string CANDIDACY_MUST_BE_COMPLETE = 'La candidature doit être complétée avant de pouvoir être soumise.';
+    const string CANDIDACY_MUST_BE_SUBMITTED = 'La candidature doit être soumise avant de pouvoir être validée ou rejetée.';
+    const string CANDIDACY_NOT_SUBMIT_IN_DRAFT ='Une candidature à l\'état brouillon ne peut être soumise.';
+    const string CANDIDACY_NOT_VALIDATED_IN_DRAFT = 'Une candidature à l\'état brouillon ne peut être Validé.';
+    const string CANDIDACY_NOT_REJECTED_IN_DRAFT = 'Une candidature à l\'état brouillon ne peut être rejetée.';
 }

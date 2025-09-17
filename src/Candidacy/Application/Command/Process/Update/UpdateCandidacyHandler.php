@@ -1,6 +1,6 @@
 <?php
 
-namespace Candidacy\Application\Command\Update;
+namespace Candidacy\Application\Command\Process\Update;
 
 use Candidacy\Domain\Candidacy;
 use Candidacy\Domain\Enums\CandidacyMessageEnum;
@@ -40,7 +40,7 @@ final readonly class UpdateCandidacyHandler
             return $response;
         }
 
-        $this->readCandidacyRepository->update($candidacy->snapshot());
+        $this->readCandidacyRepository->update($candidacy);
 
         $response->isUpdated = true;
         $response->message = CandidacyMessageEnum::CANDIDACY_UPDATED;
